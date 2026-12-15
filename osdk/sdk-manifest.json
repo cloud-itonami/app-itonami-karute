@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-karute-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKarute",
+  "ontologySha256": "9e229a1baff1bafdcb11a82bba73da853c65f7a5cc2ec32a410bcfbf60f63d2a",
+  "ontologyMetadataSha256": "32138291dbda0a3a029d2ac096c568f085a2002556e4df9ae23a1942bfd0a413",
+  "sdkTreeSha256": "23a893aa0c6b1387c9f6b851b2ba4ca8432ef228440fda62de415ca432fef084",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "e0255ffd3eb6341aa8dfe80c0a6e6b097914c3abc0be8826a087336d9078808c"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "00f42a76f4f7ef6e01d37cc5117b00a6fe8a9993e59e0ce91670660fa7b0893e"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "c5f2f03ba91107cfbb481ddf2752b1d581f536c92ef8a90f32a34d2568276160"
+    },
+    {
+      "path": "sdk/ontology/actions/draftRezeptClaim.ts",
+      "sha256": "68d8d70b99088205b6d56b8cdc256e7352d5683b9b9fa8ff506d9f4d897900b1"
+    },
+    {
+      "path": "sdk/ontology/actions/issuePrescription.ts",
+      "sha256": "52b3b632ceaa0eccefbe7d33e824443072acbcd76d047e7a31425d93eec27886"
+    },
+    {
+      "path": "sdk/ontology/actions/queryBotStatus.ts",
+      "sha256": "394c8267790b88a4241fc85ce3ce080e93dbd79b2d673baac6d80b140f74d04d"
+    },
+    {
+      "path": "sdk/ontology/actions/recordVitalSigns.ts",
+      "sha256": "224a75ed921cf55ffa91142400550b75b86d2e431912c3477272fa1f79b607e5"
+    },
+    {
+      "path": "sdk/ontology/actions/validateSoapStructure.ts",
+      "sha256": "c7ec5f2b7091b2cccb37b1d29287f5f0d7720bc61fd71d7980843478ca087267"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "b8bab88328fc011af93658418a833eee15af22c0aa9e35eaac7f393acc5c0eef"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "63dcc372ae7f2a3866f4a24d2d9f4071a81562631874e156236ad189852c8c53"
+    },
+    {
+      "path": "sdk/ontology/objects/BillingClaim.ts",
+      "sha256": "9447f96d38be03060deffc318fd3e35fde1895cf360e13f3ecd2c3847335bcc4"
+    },
+    {
+      "path": "sdk/ontology/objects/BotProfile.ts",
+      "sha256": "4c9640643b4d50ef12ef001e65489466650980b2c628ea4156662e814509a4c7"
+    },
+    {
+      "path": "sdk/ontology/objects/PatientRecord.ts",
+      "sha256": "0a3d08a6cab90a084368030f3da24f4273738e3907e7e2c40788e076dcfd90e2"
+    },
+    {
+      "path": "sdk/ontology/objects/PrescriptionOrder.ts",
+      "sha256": "b25a7dd2483a6dd8123f3540d6dbf0fe3f7cf31f5c8a42da04432ecb04216923"
+    },
+    {
+      "path": "sdk/ontology/objects/SoapNote.ts",
+      "sha256": "bb65f5207e4d1df8290f8084602e4ff6d7a5439f4360b26ebd4183c244e0a07a"
+    },
+    {
+      "path": "sdk/ontology/objects/VitalSignRecord.ts",
+      "sha256": "3973de3a4d3d3cbc0ca14442b63cce21631420ca4aae91618b5b77c857054452"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
