@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace draftRezeptClaim {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     claimPeriodEnd: {
       displayName: 'ClaimPeriodEnd';
       multiplicity: false;
@@ -35,8 +41,8 @@ export namespace draftRezeptClaim {
       nullable: false;
       type: 'timestamp';
     };
-    drugFee: {
-      displayName: 'DrugFee';
+    drugFeeAmount: {
+      displayName: 'DrugFeeAmount';
       multiplicity: false;
       nullable: true;
       type: 'double';
@@ -65,11 +71,23 @@ export namespace draftRezeptClaim {
       nullable: false;
       type: 'string';
     };
-    highCostCap: {
-      displayName: 'HighCostCap';
+    highCostCapAmount: {
+      displayName: 'HighCostCapAmount';
       multiplicity: false;
       nullable: true;
       type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     totalPoints: {
       displayName: 'TotalPoints';
@@ -92,9 +110,11 @@ export namespace draftRezeptClaim {
   };
 
   /**
-   * Initiates a draft billing claim by computing point totals, drug fees, copay amounts, and high-cost cap arithmetic.
+   * Drafts the claim arithmetic (点数, 薬剤料, 一部負担金, 高額療養費) and generates integrity observations for review.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly claimPeriodEnd: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly claimPeriodStart: ActionParam.PrimitiveType<'timestamp'>;
@@ -103,7 +123,7 @@ export namespace draftRezeptClaim {
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly drugFee?: ActionParam.PrimitiveType<'double'> | null;
+    readonly drugFeeAmount?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,7 +133,11 @@ export namespace draftRezeptClaim {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly highCostCap?: ActionParam.PrimitiveType<'double'> | null;
+    readonly highCostCapAmount?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalPoints: ActionParam.PrimitiveType<'integer'>;
 
@@ -125,7 +149,7 @@ export namespace draftRezeptClaim {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a draft billing claim by computing point totals, drug fees, copay amounts, and high-cost cap arithmetic.
+     * Drafts the claim arithmetic (点数, 薬剤料, 一部負担金, 高額療養費) and generates integrity observations for review.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: draftRezeptClaim.Params,
@@ -140,22 +164,25 @@ export namespace draftRezeptClaim {
 }
 
 /**
- * Initiates a draft billing claim by computing point totals, drug fees, copay amounts, and high-cost cap arithmetic.
+ * Drafts the claim arithmetic (点数, 薬剤料, 一部負担金, 高額療養費) and generates integrity observations for review.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} claimPeriodEnd
  * @param {ActionParam.PrimitiveType<"timestamp">} claimPeriodStart
  * @param {ActionParam.PrimitiveType<"double">} [copayAmount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [drugFee]
+ * @param {ActionParam.PrimitiveType<"double">} [drugFeeAmount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [highCostCap]
+ * @param {ActionParam.PrimitiveType<"double">} [highCostCapAmount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} totalPoints
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,8 +190,8 @@ export namespace draftRezeptClaim {
 export interface draftRezeptClaim extends ActionDefinition<draftRezeptClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'draftRezeptClaim';
-    description: 'Initiates a draft billing claim by computing point totals, drug fees, copay amounts, and high-cost cap arithmetic.';
-    displayName: 'レセプト請求ドラフト';
+    description: 'Drafts the claim arithmetic (点数, 薬剤料, 一部負担金, 高額療養費) and generates integrity observations for review.';
+    displayName: 'Draft Rezept Claim';
     modifiedEntities: {
       BillingClaim: {
         created: true;

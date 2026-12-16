@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.karuteclinicalontology.ontology
+(ontology cloud.itonami.karuteiryoclinical.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-karute")
-  (:iri-base "https://itonami.cloud/ns/karute-clinical-ontology#")
+  (:iri-base "https://itonami.cloud/ns/karute-iryo-clinical#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :karute-clinical-ontology/PatientRecord
+  (class :karute-iryo-clinical/PatientRecord
     (:extends [:kotoba/Resource])
-    (:implements [:karute-clinical-ontology/DomainGovernedArtifact])
-    (:primary-key :karute-clinical-ontology/entityId)
-    (:required [:karute-clinical-ontology/entityId :karute-clinical-ontology/familyName :karute-clinical-ontology/givenName :karute-clinical-ontology/dateOfBirth :karute-clinical-ontology/sex :karute-clinical-ontology/insuranceCategory :karute-clinical-ontology/phiGuardEnabled])
-    (:invariant "phiGuardEnabled must be true before any PHI-bearing property is accessible; insuranceCategory must match a known national health insurance c")
-    (:meaning "Governs the identity and PHI guard state of a patient record within the clinical-practice domain."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :karute-iryo-clinical/entityId)
+    (:required [:karute-iryo-clinical/entityId :karute-iryo-clinical/familyName :karute-iryo-clinical/givenName :karute-iryo-clinical/dateOfBirth :karute-iryo-clinical/sexAtBirth :karute-iryo-clinical/insuranceCategory :karute-iryo-clinical/phiGuardActive])
+    (:invariant "A ClinicalEncounter must have at least one SoapNote and zero or more VitalSignRecords; executionMode must be set before any VALIDATE_AND_EXE")
+    (:meaning "governed-artifact"))
 
-  (class :karute-clinical-ontology/SoapNote
+  (class :karute-iryo-clinical/SoapNote
     (:extends [:kotoba/Resource])
-    (:implements [:karute-clinical-ontology/DomainGovernedArtifact])
-    (:primary-key :karute-clinical-ontology/entityId)
-    (:required [:karute-clinical-ontology/entityId :karute-clinical-ontology/subjectiveSection :karute-clinical-ontology/objectiveSection :karute-clinical-ontology/assessmentSection :karute-clinical-ontology/planSection :karute-clinical-ontology/structureValid :karute-clinical-ontology/lastModifiedAt])
-    (:invariant "structureValid is true only when all four sections (S, O, A, P) are non-empty and pass schema validation.")
-    (:meaning "Ensures structural completeness and validity of SOAP note sections as validated by the clinical-practice bot."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :karute-iryo-clinical/entityId)
+    (:required [:karute-iryo-clinical/entityId :karute-iryo-clinical/chiefComplaint :karute-iryo-clinical/presentIllnessHistory :karute-iryo-clinical/pastHistory :karute-iryo-clinical/socialHistory :karute-iryo-clinical/familyHistory :karute-iryo-clinical/physicalExamFindings])
+    (:invariant "PrescriptionOrder.status transitions are strictly draft → claimed → issued; denied is terminal and cannot transition back.")
+    (:meaning "state-machine"))
 
-  (class :karute-clinical-ontology/VitalSignRecord
+  (class :karute-iryo-clinical/PrescriptionOrder
     (:extends [:kotoba/Resource])
-    (:implements [:karute-clinical-ontology/DomainGovernedArtifact])
-    (:primary-key :karute-clinical-ontology/entityId)
-    (:required [:karute-clinical-ontology/entityId :karute-clinical-ontology/systolicBp :karute-clinical-ontology/diastolicBp :karute-clinical-ontology/heartRate :karute-clinical-ontology/bodyTemperature :karute-clinical-ontology/bloodGlucose :karute-clinical-ontology/spo2])
-    (:invariant "systolicBp must be between 60 and 260, diastolicBp between 30 and 180, heartRate between 30 and 250, and spo2 between 50 and 100.")
-    (:meaning "Validates that recorded vital signs fall within physiologically plausible ranges before acceptance."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :karute-iryo-clinical/entityId)
+    (:required [:karute-iryo-clinical/entityId :karute-iryo-clinical/drugCode :karute-iryo-clinical/drugName :karute-iryo-clinical/dosageQuantity :karute-iryo-clinical/dailyDose :karute-iryo-clinical/durationDays :karute-iryo-clinical/dispensingInstructions])
+    (:invariant "BillingClaim.totalPoints must equal the sum of all procedure points; drugFeeAmount + copayAmount must not exceed totalPoints × 10.")
+    (:meaning "computation-boundary"))
 
-  (class :karute-clinical-ontology/PrescriptionOrder
+  (class :karute-iryo-clinical/BillingClaim
     (:extends [:kotoba/Resource])
-    (:implements [:karute-clinical-ontology/DomainGovernedArtifact])
-    (:primary-key :karute-clinical-ontology/entityId)
-    (:required [:karute-clinical-ontology/entityId :karute-clinical-ontology/drugCode :karute-clinical-ontology/drugName :karute-clinical-ontology/dosageForm :karute-clinical-ontology/quantity :karute-clinical-ontology/frequencyPerDay :karute-clinical-ontology/status])
-    (:invariant "status transitions must follow the sequence draft -> confirmed -> dispensed; no backward transitions are permitted.")
-    (:meaning "Manages the state transitions of a prescription order from draft through confirmation to dispensation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :karute-iryo-clinical/entityId)
+    (:required [:karute-iryo-clinical/entityId :karute-iryo-clinical/claimPeriodStart :karute-iryo-clinical/claimPeriodEnd :karute-iryo-clinical/totalPoints :karute-iryo-clinical/drugFeeAmount :karute-iryo-clinical/copayAmount :karute-iryo-clinical/highCostCapAmount])
+    (:invariant "When PatientRecord.phiGuardActive is true, no property containing PHI may be included in any egress payload; egressPermitted must be false.")
+    (:meaning "security-boundary"))
 
-  (class :karute-clinical-ontology/BillingClaim
+  (class :karute-iryo-clinical/VitalSignRecord
     (:extends [:kotoba/Resource])
-    (:implements [:karute-clinical-ontology/DomainGovernedArtifact])
-    (:primary-key :karute-clinical-ontology/entityId)
-    (:required [:karute-clinical-ontology/entityId :karute-clinical-ontology/claimPeriodStart :karute-clinical-ontology/claimPeriodEnd :karute-clinical-ontology/totalPoints :karute-clinical-ontology/drugFee :karute-clinical-ontology/copayAmount :karute-clinical-ontology/highCostCap])
-    (:invariant "totalPoints must be non-negative; drugFee plus copayAmount must not exceed the claim period's total allowable amount.")
-    (:meaning "Enforces arithmetic consistency in billing claim calculations including point totals, drug fees, and copay amounts."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :karute-iryo-clinical/entityId)
+    (:required [:karute-iryo-clinical/entityId :karute-iryo-clinical/bodyTemperature :karute-iryo-clinical/pulseRate :karute-iryo-clinical/systolicBloodPressure :karute-iryo-clinical/diastolicBloodPressure :karute-iryo-clinical/respiratoryRate :karute-iryo-clinical/bodyWeight])
+    (:invariant "BotProfile.status must be 'active' before any action targeting governed SoapNotes or BillingClaims can execute.")
+    (:meaning "authority-grant"))
 
-  (class :karute-clinical-ontology/BotProfile
+  (class :karute-iryo-clinical/BotProfile
     (:extends [:kotoba/Resource])
-    (:implements [:karute-clinical-ontology/DomainGovernedArtifact])
-    (:primary-key :karute-clinical-ontology/entityId)
-    (:required [:karute-clinical-ontology/entityId :karute-clinical-ontology/botId :karute-clinical-ontology/displayName :karute-clinical-ontology/missionStatement :karute-clinical-ontology/statusEndpoint :karute-clinical-ontology/approvalRequired])
-    (:invariant "approvalRequired must be true; status queries are rate-limited to once per approval cycle per bot profile.")
-    (:meaning "Controls access to bot status queries, requiring explicit approval before each invocation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :karute-iryo-clinical/entityId)
+    (:required [:karute-iryo-clinical/entityId :karute-iryo-clinical/botName :karute-iryo-clinical/missionStatement :karute-iryo-clinical/governanceRole :karute-iryo-clinical/status :karute-iryo-clinical/lastStatusCheck])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A registered business-bot profile (e.g., clinical-practice-governor orレセプト) with its mission, capabilities, and governance constraints."))
 
-  (relation :karute-clinical-ontology/hasSoapNote
-    (:from :karute-clinical-ontology/PatientRecord)
-    (:to :karute-clinical-ontology/SoapNote)
-    (:foreign-key :karute-clinical-ontology/entityId))
+  (relation :karute-iryo-clinical/patientHasSoapNotes
+    (:from :karute-iryo-clinical/PatientRecord)
+    (:to :karute-iryo-clinical/SoapNote)
+    (:foreign-key :karute-iryo-clinical/entityId))
 
-  (relation :karute-clinical-ontology/hasVitalSignRecord
-    (:from :karute-clinical-ontology/PatientRecord)
-    (:to :karute-clinical-ontology/VitalSignRecord)
-    (:foreign-key :karute-clinical-ontology/entityId))
+  (relation :karute-iryo-clinical/soapNotePrescribes
+    (:from :karute-iryo-clinical/SoapNote)
+    (:to :karute-iryo-clinical/PrescriptionOrder)
+    (:foreign-key :karute-iryo-clinical/entityId))
 
-  (relation :karute-clinical-ontology/hasPrescriptionOrder
-    (:from :karute-clinical-ontology/PatientRecord)
-    (:to :karute-clinical-ontology/PrescriptionOrder)
-    (:foreign-key :karute-clinical-ontology/entityId))
+  (relation :karute-iryo-clinical/soapNoteHasVitalSigns
+    (:from :karute-iryo-clinical/SoapNote)
+    (:to :karute-iryo-clinical/VitalSignRecord)
+    (:foreign-key :karute-iryo-clinical/entityId))
 
-  (relation :karute-clinical-ontology/generatesBillingClaim
-    (:from :karute-clinical-ontology/PrescriptionOrder)
-    (:to :karute-clinical-ontology/BillingClaim)
-    (:foreign-key :karute-clinical-ontology/entityId))
+  (relation :karute-iryo-clinical/patientHasBillingClaims
+    (:from :karute-iryo-clinical/PatientRecord)
+    (:to :karute-iryo-clinical/BillingClaim)
+    (:foreign-key :karute-iryo-clinical/entityId))
 
-  (relation :karute-clinical-ontology/routesToBotProfile
-    (:from :karute-clinical-ontology/SoapNote)
-    (:to :karute-clinical-ontology/BotProfile)
-    (:foreign-key :karute-clinical-ontology/entityId))
+  (relation :karute-iryo-clinical/botProfileGovernsSoapNotes
+    (:from :karute-iryo-clinical/BotProfile)
+    (:to :karute-iryo-clinical/SoapNote)
+    (:foreign-key :karute-iryo-clinical/entityId))
 
-  (action :karute-clinical-ontology/validate-soap-structure
-    (:target :karute-clinical-ontology/SoapNote)
+  (cross-relation :karute-iryo-clinical/karuteIryoClinicalToRepositoryAnchor
+    (:from :karute-iryo-clinical/PatientRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :karute-iryo-clinical/repositoryAnchorId))
+
+  (cross-relation :karute-iryo-clinical/karuteIryoClinicalToCanonicalParent
+    (:from :karute-iryo-clinical/PatientRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :karute-iryo-clinical/canonicalTargetId))
+
+  (action :karute-iryo-clinical/validate-soap-structure
+    (:target :karute-iryo-clinical/SoapNote)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validates the structural integrity of a SOAP note's S/O/A/P sections and sets the structureValid flag."))
+    (:meaning "Checks a SOAP note's structural completeness (all required sections present) and computes the validation digest. Sets executionMode to VALIDATE_ONLY or VALIDATE_AND_EXECUTE."))
 
-  (action :karute-clinical-ontology/draft-rezept-claim
-    (:target :karute-clinical-ontology/BillingClaim)
+  (action :karute-iryo-clinical/record-vital-signs
+    (:target :karute-iryo-clinical/VitalSignRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a draft billing claim by computing point totals, drug fees, copay amounts, and high-cost cap arithmetic."))
+    (:meaning "Records a new set of vital signs for a patient encounter, validating ranges and linking to the active SOAP note."))
 
-  (action :karute-clinical-ontology/record-vital-signs
-    (:target :karute-clinical-ontology/VitalSignRecord)
+  (action :karute-iryo-clinical/draft-rezept-claim
+    (:target :karute-iryo-clinical/BillingClaim)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a new set of vital signs for a patient and validates them against expected ranges."))
+    (:meaning "Drafts the claim arithmetic (点数, 薬剤料, 一部負担金, 高額療養費) and generates integrity observations for review."))
 
-  (action :karute-clinical-ontology/issue-prescription
-    (:target :karute-clinical-ontology/PrescriptionOrder)
+  (action :karute-iryo-clinical/issue-prescription
+    (:target :karute-iryo-clinical/PrescriptionOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issues a prescription order by composing drug details, dosage, and frequency via the RxComposer workflow."))
+    (:meaning "Transitions a prescription order from draft to issued status, applying governance checks and egress policy."))
 
-  (action :karute-clinical-ontology/query-bot-status
-    (:target :karute-clinical-ontology/BotProfile)
+  (action :karute-iryo-clinical/query-bot-status
+    (:target :karute-iryo-clinical/BotProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Queries the public status of a business bot profile once per approval cycle."))
+    (:meaning "Queries the public operational status of a registered bot profile once per approval cycle, updating lastStatusCheck."))
 
 )

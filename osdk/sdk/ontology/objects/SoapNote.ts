@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PatientRecord } from './PatientRecord.js';
+import type { PrescriptionOrder } from './PrescriptionOrder.js';
+import type { VitalSignRecord } from './VitalSignRecord.js';
 import type { BotProfile } from './BotProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,32 +20,43 @@ import type {
 
 export namespace SoapNote {
   export type PropertyKeys =
-    | 'assessmentSection'
+    | 'canonicalTargetId'
+    | 'chiefComplaint'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'familyHistory'
     | 'governanceStatus'
-    | 'lastModifiedAt'
-    | 'objectiveSection'
-    | 'planSection'
-    | 'structureValid'
-    | 'subjectiveSection'
+    | 'ontologyVerificationState'
+    | 'pastHistory'
+    | 'physicalExamFindings'
+    | 'presentIllnessHistory'
+    | 'repositoryAnchorId'
+    | 'socialHistory'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly botProfiles: BotProfile.ObjectSet;
+    readonly botProfile: $SingleLinkAccessor<BotProfile>;
     readonly patientRecord: $SingleLinkAccessor<PatientRecord>;
+    readonly prescriptionOrders: PrescriptionOrder.ObjectSet;
+    readonly vitalSignRecords: VitalSignRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentSection'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentSection: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChiefComplaint'
+     */
+    readonly chiefComplaint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,39 +84,51 @@ export namespace SoapNote {
     /**
      *   property status: active
      *
+     *   display name: 'FamilyHistory'
+     */
+    readonly familyHistory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObjectiveSection'
+     *   display name: 'PastHistory'
      */
-    readonly objectiveSection: $PropType['string'] | undefined;
+    readonly pastHistory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlanSection'
+     *   display name: 'PhysicalExamFindings'
      */
-    readonly planSection: $PropType['string'] | undefined;
+    readonly physicalExamFindings: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StructureValid'
+     *   display name: 'PresentIllnessHistory'
      */
-    readonly structureValid: $PropType['boolean'] | undefined;
+    readonly presentIllnessHistory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubjectiveSection'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly subjectiveSection: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SocialHistory'
+     */
+    readonly socialHistory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +171,8 @@ export interface SoapNote extends $ObjectTypeDefinition {
     strictProps: SoapNote.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SoapNote';
-    description: 'A Subjective-Objective-Assessment-Plan clinical note authored or validated by the clinical-practice bot (cloud-itonami-isic-8620).';
-    displayName: 'SOAP記録';
+    description: 'A structured SOAP-format clinical note (主訴, 現病歴, 既往歴, 生活歴, 家族歴, 身体所見, 検査所見, 診断, 処置計画) authored or validated by the clinical-practice bot.';
+    displayName: 'SOAP Note';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,14 +180,16 @@ export interface SoapNote extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      botProfiles: $ObjectMetadata.Link<BotProfile, true>;
+      botProfile: $ObjectMetadata.Link<BotProfile, false>;
       patientRecord: $ObjectMetadata.Link<PatientRecord, false>;
+      prescriptionOrders: $ObjectMetadata.Link<PrescriptionOrder, true>;
+      vitalSignRecords: $ObjectMetadata.Link<VitalSignRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +198,15 @@ export interface SoapNote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentSection'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentSection: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChiefComplaint'
+       */
+      chiefComplaint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,39 +234,51 @@ export interface SoapNote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FamilyHistory'
+       */
+      familyHistory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObjectiveSection'
+       *   display name: 'PastHistory'
        */
-      objectiveSection: $PropertyDef<'string', 'nullable', 'single'>;
+      pastHistory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlanSection'
+       *   display name: 'PhysicalExamFindings'
        */
-      planSection: $PropertyDef<'string', 'nullable', 'single'>;
+      physicalExamFindings: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StructureValid'
+       *   display name: 'PresentIllnessHistory'
        */
-      structureValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      presentIllnessHistory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubjectiveSection'
+       *   display name: 'RepositoryAnchorId'
        */
-      subjectiveSection: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SocialHistory'
+       */
+      socialHistory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

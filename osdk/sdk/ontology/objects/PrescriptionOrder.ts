@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PatientRecord } from './PatientRecord.js';
-import type { BillingClaim } from './BillingClaim.js';
+import type { SoapNote } from './SoapNote.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,34 @@ import type {
 
 export namespace PrescriptionOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dosageForm'
+    | 'dailyDose'
+    | 'dispensingInstructions'
+    | 'dosageQuantity'
     | 'drugCode'
     | 'drugName'
+    | 'durationDays'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'frequencyPerDay'
     | 'governanceStatus'
-    | 'quantity'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly billingClaims: BillingClaim.ObjectSet;
-    readonly patientRecord: $SingleLinkAccessor<PatientRecord>;
+    readonly soapNote: $SingleLinkAccessor<SoapNote>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +54,21 @@ export namespace PrescriptionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'DosageForm'
+     *   display name: 'DailyDose'
      */
-    readonly dosageForm: $PropType['string'] | undefined;
+    readonly dailyDose: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DispensingInstructions'
+     */
+    readonly dispensingInstructions: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DosageQuantity'
+     */
+    readonly dosageQuantity: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +81,12 @@ export namespace PrescriptionOrder {
      *   display name: 'DrugName'
      */
     readonly drugName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DurationDays'
+     */
+    readonly durationDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +108,21 @@ export namespace PrescriptionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'FrequencyPerDay'
-     */
-    readonly frequencyPerDay: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Quantity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly quantity: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +165,8 @@ export interface PrescriptionOrder extends $ObjectTypeDefinition {
     strictProps: PrescriptionOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PrescriptionOrder';
-    description: 'A prescription order composed via the RxComposer, representing medication or device instructions issued to a patient.';
-    displayName: '処方指示';
+    description: 'A prescription (rezept) issued by the clinical-practice bot, containing drug items, dosage, and dispensing instructions.';
+    displayName: 'Prescription Order';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +174,24 @@ export interface PrescriptionOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      billingClaims: $ObjectMetadata.Link<BillingClaim, true>;
-      patientRecord: $ObjectMetadata.Link<PatientRecord, false>;
+      soapNote: $ObjectMetadata.Link<SoapNote, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,9 +201,21 @@ export interface PrescriptionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DosageForm'
+       *   display name: 'DailyDose'
        */
-      dosageForm: $PropertyDef<'string', 'nullable', 'single'>;
+      dailyDose: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DispensingInstructions'
+       */
+      dispensingInstructions: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DosageQuantity'
+       */
+      dosageQuantity: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,6 +228,12 @@ export interface PrescriptionOrder extends $ObjectTypeDefinition {
        *   display name: 'DrugName'
        */
       drugName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DurationDays'
+       */
+      durationDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +255,21 @@ export interface PrescriptionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FrequencyPerDay'
-       */
-      frequencyPerDay: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Quantity'
+       *   display name: 'OntologyVerificationState'
        */
-      quantity: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
