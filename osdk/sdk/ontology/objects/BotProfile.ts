@@ -17,48 +17,45 @@ import type {
 
 export namespace BotProfile {
   export type PropertyKeys =
-    | 'approvalRequired'
-    | 'botId'
+    | 'botName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'governanceRole'
     | 'governanceStatus'
+    | 'lastStatusCheck'
     | 'missionStatement'
-    | 'statusEndpoint'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly soapNote: $SingleLinkAccessor<SoapNote>;
+    readonly governedSoapNotes: SoapNote.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalRequired'
+     *   display name: 'BotName'
      */
-    readonly approvalRequired: $PropType['boolean'] | undefined;
+    readonly botName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BotId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly botId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DisplayName'
-     */
-    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +77,21 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
+     *   display name: 'GovernanceRole'
+     */
+    readonly governanceRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastStatusCheck'
+     */
+    readonly lastStatusCheck: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +101,21 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
-     *   display name: 'StatusEndpoint'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly statusEndpoint: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface BotProfile extends $ObjectTypeDefinition {
     strictProps: BotProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BotProfile';
-    description: 'A business bot profile definition used by Karute to route work to the appropriate Itonami bot (clinical-practice or rezept).';
-    displayName: 'ボットプロファイル';
+    description: 'A registered business-bot profile (e.g., clinical-practice-governor orレセプト) with its mission, capabilities, and governance constraints.';
+    displayName: 'Bot Profile';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface BotProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      soapNote: $ObjectMetadata.Link<SoapNote, false>;
+      governedSoapNotes: $ObjectMetadata.Link<SoapNote, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,27 +182,21 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalRequired'
+       *   display name: 'BotName'
        */
-      approvalRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      botName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BotId'
+       *   display name: 'CanonicalTargetId'
        */
-      botId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DisplayName'
-       */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +218,21 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GovernanceRole'
+       */
+      governanceRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastStatusCheck'
+       */
+      lastStatusCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,21 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StatusEndpoint'
+       *   display name: 'OntologyVerificationState'
        */
-      statusEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

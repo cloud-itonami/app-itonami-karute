@@ -11,17 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issuePrescription {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    dosageForm: {
-      displayName: 'DosageForm';
+    dailyDose: {
+      displayName: 'DailyDose';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    dispensingInstructions: {
+      displayName: 'DispensingInstructions';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    dosageQuantity: {
+      displayName: 'DosageQuantity';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     drugCode: {
       displayName: 'DrugCode';
@@ -34,6 +52,12 @@ export namespace issuePrescription {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    durationDays: {
+      displayName: 'DurationDays';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,26 +77,20 @@ export namespace issuePrescription {
       nullable: false;
       type: 'string';
     };
-    frequencyPerDay: {
-      displayName: 'FrequencyPerDay';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    quantity: {
-      displayName: 'Quantity';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,16 +110,24 @@ export namespace issuePrescription {
   };
 
   /**
-   * Issues a prescription order by composing drug details, dosage, and frequency via the RxComposer workflow.
+   * Transitions a prescription order from draft to issued status, applying governance checks and egress policy.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dosageForm: ActionParam.PrimitiveType<'string'>;
+    readonly dailyDose?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly dispensingInstructions?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly dosageQuantity: ActionParam.PrimitiveType<'integer'>;
 
     readonly drugCode: ActionParam.PrimitiveType<'string'>;
 
     readonly drugName: ActionParam.PrimitiveType<'string'>;
+
+    readonly durationDays?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,13 +135,11 @@ export namespace issuePrescription {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly frequencyPerDay?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly quantity?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace issuePrescription {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Issues a prescription order by composing drug details, dosage, and frequency via the RxComposer workflow.
+     * Transitions a prescription order from draft to issued status, applying governance checks and egress policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issuePrescription.Params,
@@ -140,31 +164,34 @@ export namespace issuePrescription {
 }
 
 /**
- * Issues a prescription order by composing drug details, dosage, and frequency via the RxComposer workflow.
+ * Transitions a prescription order from draft to issued status, applying governance checks and egress policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} dosageForm
+ * @param {ActionParam.PrimitiveType<"double">} [dailyDose]
+ * @param {ActionParam.PrimitiveType<"string">} [dispensingInstructions]
+ * @param {ActionParam.PrimitiveType<"integer">} dosageQuantity
  * @param {ActionParam.PrimitiveType<"string">} drugCode
  * @param {ActionParam.PrimitiveType<"string">} drugName
+ * @param {ActionParam.PrimitiveType<"integer">} [durationDays]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [frequencyPerDay]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [quantity]
- * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface issuePrescription extends ActionDefinition<issuePrescription.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issuePrescription';
-    description: 'Issues a prescription order by composing drug details, dosage, and frequency via the RxComposer workflow.';
-    displayName: '処方指示発行';
+    description: 'Transitions a prescription order from draft to issued status, applying governance checks and egress policy.';
+    displayName: 'Issue Prescription';
     modifiedEntities: {
       PrescriptionOrder: {
         created: true;

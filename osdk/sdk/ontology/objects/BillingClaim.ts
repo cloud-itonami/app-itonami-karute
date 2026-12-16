@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PrescriptionOrder } from './PrescriptionOrder.js';
+import type { PatientRecord } from './PatientRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +17,34 @@ import type {
 
 export namespace BillingClaim {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'claimPeriodEnd'
     | 'claimPeriodStart'
     | 'copayAmount'
     | 'createdAt'
-    | 'drugFee'
+    | 'drugFeeAmount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'highCostCap'
+    | 'highCostCapAmount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'totalPoints'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly prescriptionOrder: $SingleLinkAccessor<PrescriptionOrder>;
+    readonly patientRecord: $SingleLinkAccessor<PatientRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +72,9 @@ export namespace BillingClaim {
     /**
      *   property status: active
      *
-     *   display name: 'DrugFee'
+     *   display name: 'DrugFeeAmount'
      */
-    readonly drugFee: $PropType['double'] | undefined;
+    readonly drugFeeAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -93,9 +102,21 @@ export namespace BillingClaim {
     /**
      *   property status: active
      *
-     *   display name: 'HighCostCap'
+     *   display name: 'HighCostCapAmount'
      */
-    readonly highCostCap: $PropType['double'] | undefined;
+    readonly highCostCapAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +165,8 @@ export interface BillingClaim extends $ObjectTypeDefinition {
     strictProps: BillingClaim.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BillingClaim';
-    description: 'A medical billing claim (レセプト) drafted by the rezept bot, containing point calculations, drug fees, and copay arithmetic.';
-    displayName: '診療報酬請求';
+    description: 'Aレセプト (medical fee claim) drafted by theレセプト bot, containing point calculations, drug fees, and copay arithmetic.';
+    displayName: 'Billing Claim';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +174,24 @@ export interface BillingClaim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      prescriptionOrder: $ObjectMetadata.Link<PrescriptionOrder, false>;
+      patientRecord: $ObjectMetadata.Link<PatientRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,9 +219,9 @@ export interface BillingClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DrugFee'
+       *   display name: 'DrugFeeAmount'
        */
-      drugFee: $PropertyDef<'double', 'nullable', 'single'>;
+      drugFeeAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,9 +249,21 @@ export interface BillingClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HighCostCap'
+       *   display name: 'HighCostCapAmount'
        */
-      highCostCap: $PropertyDef<'double', 'nullable', 'single'>;
+      highCostCapAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SoapNote } from './SoapNote.js';
-import type { VitalSignRecord } from './VitalSignRecord.js';
-import type { PrescriptionOrder } from './PrescriptionOrder.js';
+import type { BillingClaim } from './BillingClaim.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +20,7 @@ import type {
 
 export namespace PatientRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'dateOfBirth'
     | 'egressPermitted'
@@ -28,18 +30,27 @@ export namespace PatientRecord {
     | 'givenName'
     | 'governanceStatus'
     | 'insuranceCategory'
-    | 'phiGuardEnabled'
-    | 'sex'
+    | 'ontologyVerificationState'
+    | 'phiGuardActive'
+    | 'repositoryAnchorId'
+    | 'sexAtBirth'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly prescriptionOrders: PrescriptionOrder.ObjectSet;
+    readonly billingClaims: BillingClaim.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly soapNotes: SoapNote.ObjectSet;
-    readonly vitalSignRecords: VitalSignRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,15 +108,27 @@ export namespace PatientRecord {
     /**
      *   property status: active
      *
-     *   display name: 'PhiGuardEnabled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly phiGuardEnabled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sex'
+     *   display name: 'PhiGuardActive'
      */
-    readonly sex: $PropType['string'] | undefined;
+    readonly phiGuardActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SexAtBirth'
+     */
+    readonly sexAtBirth: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,8 +171,8 @@ export interface PatientRecord extends $ObjectTypeDefinition {
     strictProps: PatientRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PatientRecord';
-    description: 'A patient entity within the clinical-practice bot profile, representing the individual whose medical data is managed across SOAP notes, prescriptions, and vitals.';
-    displayName: '患者記録';
+    description: "A patient's longitudinal clinical identity and demographic profile used across電子カルテ andレセプト workflows.";
+    displayName: 'Patient Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,20 +180,27 @@ export interface PatientRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      prescriptionOrders: $ObjectMetadata.Link<PrescriptionOrder, true>;
+      billingClaims: $ObjectMetadata.Link<BillingClaim, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       soapNotes: $ObjectMetadata.Link<SoapNote, true>;
-      vitalSignRecords: $ObjectMetadata.Link<VitalSignRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,15 +258,27 @@ export interface PatientRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PhiGuardEnabled'
+       *   display name: 'OntologyVerificationState'
        */
-      phiGuardEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sex'
+       *   display name: 'PhiGuardActive'
        */
-      sex: $PropertyDef<'string', 'nullable', 'single'>;
+      phiGuardActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SexAtBirth'
+       */
+      sexAtBirth: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

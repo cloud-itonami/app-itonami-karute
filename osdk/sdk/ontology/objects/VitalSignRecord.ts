@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PatientRecord } from './PatientRecord.js';
+import type { SoapNote } from './SoapNote.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +17,28 @@ import type {
 
 export namespace VitalSignRecord {
   export type PropertyKeys =
-    | 'bloodGlucose'
     | 'bodyTemperature'
+    | 'bodyWeight'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'diastolicBp'
+    | 'diastolicBloodPressure'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'heartRate'
-    | 'spo2'
-    | 'systolicBp'
+    | 'ontologyVerificationState'
+    | 'pulseRate'
+    | 'repositoryAnchorId'
+    | 'respiratoryRate'
+    | 'systolicBloodPressure'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly patientRecord: $SingleLinkAccessor<PatientRecord>;
+    readonly soapNote: $SingleLinkAccessor<SoapNote>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'BloodGlucose'
-     */
-    readonly bloodGlucose: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +48,27 @@ export namespace VitalSignRecord {
     /**
      *   property status: active
      *
+     *   display name: 'BodyWeight'
+     */
+    readonly bodyWeight: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DiastolicBp'
+     *   display name: 'DiastolicBloodPressure'
      */
-    readonly diastolicBp: $PropType['integer'] | undefined;
+    readonly diastolicBloodPressure: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +96,33 @@ export namespace VitalSignRecord {
     /**
      *   property status: active
      *
-     *   display name: 'HeartRate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly heartRate: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Spo2'
+     *   display name: 'PulseRate'
      */
-    readonly spo2: $PropType['integer'] | undefined;
+    readonly pulseRate: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SystolicBp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly systolicBp: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RespiratoryRate'
+     */
+    readonly respiratoryRate: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SystolicBloodPressure'
+     */
+    readonly systolicBloodPressure: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +165,8 @@ export interface VitalSignRecord extends $ObjectTypeDefinition {
     strictProps: VitalSignRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VitalSignRecord';
-    description: 'A set of vital signs measured and recorded for a patient, validated by the clinical-practice bot for structural correctness.';
-    displayName: 'バイタル記録';
+    description: 'A set of vital signs (体温, 脈拍, 血圧, 呼吸数, 体重) recorded during a clinical encounter.';
+    displayName: 'Vital Sign Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +174,18 @@ export interface VitalSignRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      patientRecord: $ObjectMetadata.Link<PatientRecord, false>;
+      soapNote: $ObjectMetadata.Link<SoapNote, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'BloodGlucose'
-       */
-      bloodGlucose: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +195,27 @@ export interface VitalSignRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BodyWeight'
+       */
+      bodyWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DiastolicBp'
+       *   display name: 'DiastolicBloodPressure'
        */
-      diastolicBp: $PropertyDef<'integer', 'nullable', 'single'>;
+      diastolicBloodPressure: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +243,33 @@ export interface VitalSignRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HeartRate'
+       *   display name: 'OntologyVerificationState'
        */
-      heartRate: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Spo2'
+       *   display name: 'PulseRate'
        */
-      spo2: $PropertyDef<'integer', 'nullable', 'single'>;
+      pulseRate: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SystolicBp'
+       *   display name: 'RepositoryAnchorId'
        */
-      systolicBp: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RespiratoryRate'
+       */
+      respiratoryRate: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SystolicBloodPressure'
+       */
+      systolicBloodPressure: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

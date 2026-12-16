@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordVitalSigns {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bloodGlucose: {
-      displayName: 'BloodGlucose';
+    bodyTemperature: {
+      displayName: 'BodyTemperature';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    bodyWeight: {
+      displayName: 'BodyWeight';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    bodyTemperature: {
-      displayName: 'BodyTemperature';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,10 +35,10 @@ export namespace recordVitalSigns {
       nullable: false;
       type: 'timestamp';
     };
-    diastolicBp: {
-      displayName: 'DiastolicBp';
+    diastolicBloodPressure: {
+      displayName: 'DiastolicBloodPressure';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     egressPermitted: {
@@ -59,20 +65,32 @@ export namespace recordVitalSigns {
       nullable: false;
       type: 'string';
     };
-    heartRate: {
-      displayName: 'HeartRate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pulseRate: {
+      displayName: 'PulseRate';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    spo2: {
-      displayName: 'Spo2';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    respiratoryRate: {
+      displayName: 'RespiratoryRate';
       multiplicity: false;
       nullable: true;
       type: 'integer';
     };
-    systolicBp: {
-      displayName: 'SystolicBp';
+    systolicBloodPressure: {
+      displayName: 'SystolicBloodPressure';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -92,16 +110,18 @@ export namespace recordVitalSigns {
   };
 
   /**
-   * Records a new set of vital signs for a patient and validates them against expected ranges.
+   * Records a new set of vital signs for a patient encounter, validating ranges and linking to the active SOAP note.
    */
   export interface Params {
-    readonly bloodGlucose?: ActionParam.PrimitiveType<'double'> | null;
+    readonly bodyTemperature: ActionParam.PrimitiveType<'double'>;
 
-    readonly bodyTemperature?: ActionParam.PrimitiveType<'double'> | null;
+    readonly bodyWeight?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly diastolicBp: ActionParam.PrimitiveType<'integer'>;
+    readonly diastolicBloodPressure?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,11 +131,15 @@ export namespace recordVitalSigns {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly heartRate: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly spo2?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly pulseRate: ActionParam.PrimitiveType<'integer'>;
 
-    readonly systolicBp: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly respiratoryRate?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly systolicBloodPressure: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace recordVitalSigns {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new set of vital signs for a patient and validates them against expected ranges.
+     * Records a new set of vital signs for a patient encounter, validating ranges and linking to the active SOAP note.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordVitalSigns.Params,
@@ -140,31 +164,34 @@ export namespace recordVitalSigns {
 }
 
 /**
- * Records a new set of vital signs for a patient and validates them against expected ranges.
+ * Records a new set of vital signs for a patient encounter, validating ranges and linking to the active SOAP note.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [bloodGlucose]
- * @param {ActionParam.PrimitiveType<"double">} [bodyTemperature]
+ * @param {ActionParam.PrimitiveType<"double">} bodyTemperature
+ * @param {ActionParam.PrimitiveType<"double">} [bodyWeight]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} diastolicBp
+ * @param {ActionParam.PrimitiveType<"integer">} [diastolicBloodPressure]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} heartRate
- * @param {ActionParam.PrimitiveType<"integer">} [spo2]
- * @param {ActionParam.PrimitiveType<"integer">} systolicBp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pulseRate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [respiratoryRate]
+ * @param {ActionParam.PrimitiveType<"integer">} systolicBloodPressure
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordVitalSigns extends ActionDefinition<recordVitalSigns.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordVitalSigns';
-    description: 'Records a new set of vital signs for a patient and validates them against expected ranges.';
-    displayName: 'バイタル記録';
+    description: 'Records a new set of vital signs for a patient encounter, validating ranges and linking to the active SOAP note.';
+    displayName: 'Record Vital Signs';
     modifiedEntities: {
       VitalSignRecord: {
         created: true;

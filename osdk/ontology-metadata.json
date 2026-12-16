@@ -2,8 +2,8 @@
   "actionTypes": {
     "draft-rezept-claim": {
       "apiName": "draft-rezept-claim",
-      "description": "Initiates a draft billing claim by computing point totals, drug fees, copay amounts, and high-cost cap arithmetic.",
-      "displayName": "レセプト請求ドラフト",
+      "description": "Drafts the claim arithmetic (点数, 薬剤料, 一部負担金, 高額療養費) and generates integrity observations for review.",
+      "displayName": "Draft Rezept Claim",
       "operations": [
         {
           "objectTypeApiName": "BillingClaim",
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "claimPeriodEnd": {
           "dataType": {
             "type": "timestamp"
@@ -47,12 +56,12 @@
           "required": true,
           "typeClasses": []
         },
-        "drugFee": {
+        "drugFeeAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "DrugFee",
+          "displayName": "DrugFeeAmount",
           "required": false,
           "typeClasses": []
         },
@@ -136,12 +145,30 @@
             }
           }
         },
-        "highCostCap": {
+        "highCostCapAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "HighCostCap",
+          "displayName": "HighCostCapAmount",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -178,8 +205,8 @@
     },
     "issue-prescription": {
       "apiName": "issue-prescription",
-      "description": "Issues a prescription order by composing drug details, dosage, and frequency via the RxComposer workflow.",
-      "displayName": "処方指示発行",
+      "description": "Transitions a prescription order from draft to issued status, applying governance checks and egress policy.",
+      "displayName": "Issue Prescription",
       "operations": [
         {
           "objectTypeApiName": "PrescriptionOrder",
@@ -187,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -196,12 +232,30 @@
           "required": true,
           "typeClasses": []
         },
-        "dosageForm": {
+        "dailyDose": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DailyDose",
+          "required": false,
+          "typeClasses": []
+        },
+        "dispensingInstructions": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DosageForm",
+          "displayName": "DispensingInstructions",
+          "required": false,
+          "typeClasses": []
+        },
+        "dosageQuantity": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DosageQuantity",
           "required": true,
           "typeClasses": []
         },
@@ -220,6 +274,173 @@
           },
           "description": "",
           "displayName": "DrugName",
+          "required": true,
+          "typeClasses": []
+        },
+        "durationDays": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DurationDays",
+          "required": false,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.issue-prescription",
+      "status": "ACTIVE"
+    },
+    "query-bot-status": {
+      "apiName": "query-bot-status",
+      "description": "Queries the public operational status of a registered bot profile once per approval cycle, updating lastStatusCheck.",
+      "displayName": "Query Bot Status",
+      "operations": [
+        {
+          "objectTypeApiName": "BotProfile",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "botName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BotName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
           "required": true,
           "typeClasses": []
         },
@@ -268,13 +489,13 @@
             }
           }
         },
-        "frequencyPerDay": {
+        "governanceRole": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "FrequencyPerDay",
-          "required": false,
+          "displayName": "GovernanceRole",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -312,12 +533,39 @@
             }
           }
         },
-        "quantity": {
+        "lastStatusCheck": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "Quantity",
+          "displayName": "LastStatusCheck",
+          "required": false,
+          "typeClasses": []
+        },
+        "missionStatement": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MissionStatement",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -349,180 +597,13 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.issue-prescription",
-      "status": "ACTIVE"
-    },
-    "query-bot-status": {
-      "apiName": "query-bot-status",
-      "description": "Queries the public status of a business bot profile once per approval cycle.",
-      "displayName": "ボット状態照会",
-      "operations": [
-        {
-          "objectTypeApiName": "BotProfile",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "approvalRequired": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "ApprovalRequired",
-          "required": false,
-          "typeClasses": []
-        },
-        "botId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BotId",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "displayName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DisplayName",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "missionStatement": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MissionStatement",
-          "required": true,
-          "typeClasses": []
-        },
-        "statusEndpoint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "StatusEndpoint",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
       "rid": "ri.action.query-bot-status",
       "status": "ACTIVE"
     },
     "record-vital-signs": {
       "apiName": "record-vital-signs",
-      "description": "Records a new set of vital signs for a patient and validates them against expected ranges.",
-      "displayName": "バイタル記録",
+      "description": "Records a new set of vital signs for a patient encounter, validating ranges and linking to the active SOAP note.",
+      "displayName": "Record Vital Signs",
       "operations": [
         {
           "objectTypeApiName": "VitalSignRecord",
@@ -530,21 +611,30 @@
         }
       ],
       "parameters": {
-        "bloodGlucose": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "BloodGlucose",
-          "required": false,
-          "typeClasses": []
-        },
         "bodyTemperature": {
           "dataType": {
             "type": "double"
           },
           "description": "",
           "displayName": "BodyTemperature",
+          "required": true,
+          "typeClasses": []
+        },
+        "bodyWeight": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BodyWeight",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -557,13 +647,13 @@
           "required": true,
           "typeClasses": []
         },
-        "diastolicBp": {
+        "diastolicBloodPressure": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "DiastolicBp",
-          "required": true,
+          "displayName": "DiastolicBloodPressure",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -646,30 +736,48 @@
             }
           }
         },
-        "heartRate": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "HeartRate",
-          "required": true,
-          "typeClasses": []
-        },
-        "spo2": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Spo2",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "systolicBp": {
+        "pulseRate": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SystolicBp",
+          "displayName": "PulseRate",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "respiratoryRate": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RespiratoryRate",
+          "required": false,
+          "typeClasses": []
+        },
+        "systolicBloodPressure": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SystolicBloodPressure",
           "required": true,
           "typeClasses": []
         },
@@ -697,8 +805,8 @@
     },
     "validate-soap-structure": {
       "apiName": "validate-soap-structure",
-      "description": "Validates the structural integrity of a SOAP note's S/O/A/P sections and sets the structureValid flag.",
-      "displayName": "SOAP構造検証",
+      "description": "Checks a SOAP note's structural completeness (all required sections present) and computes the validation digest. Sets executionMode to VALIDATE_ONLY or VALIDATE_AND_EXECUTE.",
+      "displayName": "Validate SOAP Structure",
       "operations": [
         {
           "objectTypeApiName": "SoapNote",
@@ -706,12 +814,21 @@
         }
       ],
       "parameters": {
-        "assessmentSection": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssessmentSection",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chiefComplaint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChiefComplaint",
           "required": true,
           "typeClasses": []
         },
@@ -769,6 +886,15 @@
             }
           }
         },
+        "familyHistory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FamilyHistory",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -804,49 +930,58 @@
             }
           }
         },
-        "lastModifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastModifiedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "objectiveSection": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ObjectiveSection",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pastHistory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PastHistory",
           "required": true,
           "typeClasses": []
         },
-        "planSection": {
+        "physicalExamFindings": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlanSection",
+          "displayName": "PhysicalExamFindings",
           "required": false,
           "typeClasses": []
         },
-        "structureValid": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "StructureValid",
-          "required": false,
-          "typeClasses": []
-        },
-        "subjectiveSection": {
+        "presentIllnessHistory": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SubjectiveSection",
+          "displayName": "PresentIllnessHistory",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "socialHistory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SocialHistory",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -874,117 +1009,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-karute under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BillingClaim": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -993,12 +1120,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "prescriptionOrder",
+          "apiName": "patientRecord",
           "cardinality": "ONE",
-          "displayName": "prescriptionOrder",
+          "displayName": "patientRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PrescriptionOrder.generates-billing-claim.BillingClaim",
-          "objectTypeApiName": "PrescriptionOrder",
+          "linkTypeRid": "ri.PatientRecord.patient-has-billing-claims.BillingClaim",
+          "objectTypeApiName": "PatientRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1006,8 +1133,8 @@
         "aliases": [],
         "apiName": "BillingClaim",
         "datasources": [],
-        "description": "A medical billing claim (レセプト) drafted by the rezept bot, containing point calculations, drug fees, and copay arithmetic.",
-        "displayName": "診療報酬請求",
+        "description": "Aレセプト (medical fee claim) drafted by theレセプト bot, containing point calculations, drug fees, and copay arithmetic.",
+        "displayName": "Billing Claim",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1016,6 +1143,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BillingClaim.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "claimPeriodEnd": {
             "dataType": {
               "type": "timestamp"
@@ -1064,12 +1203,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "drugFee": {
+          "drugFeeAmount": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "DrugFee",
-            "rid": "ri.BillingClaim.drugFee",
+            "displayName": "DrugFeeAmount",
+            "rid": "ri.BillingClaim.drugFeeAmount",
             "status": {
               "type": "active"
             },
@@ -1124,12 +1263,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "highCostCap": {
+          "highCostCapAmount": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "HighCostCap",
-            "rid": "ri.BillingClaim.highCostCap",
+            "displayName": "HighCostCapAmount",
+            "rid": "ri.BillingClaim.highCostCapAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BillingClaim.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BillingClaim.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1182,7 +1345,7 @@
     "BotProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1191,11 +1354,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "soapNote",
-          "cardinality": "ONE",
-          "displayName": "soapNote",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SoapNote.routes-to-bot-profile.BotProfile",
+          "apiName": "governedSoapNotes",
+          "cardinality": "MANY",
+          "displayName": "governedSoapNotes",
+          "linkTypeRid": "ri.BotProfile.bot-profile-governs-soap-notes.SoapNote",
           "objectTypeApiName": "SoapNote",
           "status": "ACTIVE"
         }
@@ -1204,8 +1366,8 @@
         "aliases": [],
         "apiName": "BotProfile",
         "datasources": [],
-        "description": "A business bot profile definition used by Karute to route work to the appropriate Itonami bot (clinical-practice or rezept).",
-        "displayName": "ボットプロファイル",
+        "description": "A registered business-bot profile (e.g., clinical-practice-governor orレセプト) with its mission, capabilities, and governance constraints.",
+        "displayName": "Bot Profile",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1214,24 +1376,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "approvalRequired": {
+          "botName": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ApprovalRequired",
-            "rid": "ri.BotProfile.approvalRequired",
+            "displayName": "BotName",
+            "rid": "ri.BotProfile.botName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "botId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BotId",
-            "rid": "ri.BotProfile.botId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BotProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1244,18 +1406,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.BotProfile.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "displayName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DisplayName",
-            "rid": "ri.BotProfile.displayName",
             "status": {
               "type": "active"
             },
@@ -1298,12 +1448,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "governanceRole": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceRole",
+            "rid": "ri.BotProfile.governanceRole",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.BotProfile.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastStatusCheck": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastStatusCheck",
+            "rid": "ri.BotProfile.lastStatusCheck",
             "status": {
               "type": "active"
             },
@@ -1322,12 +1496,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "statusEndpoint": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StatusEndpoint",
-            "rid": "ri.BotProfile.statusEndpoint",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BotProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BotProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.BotProfile.status",
             "status": {
               "type": "active"
             },
@@ -1368,7 +1566,7 @@
     "PatientRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1380,24 +1578,34 @@
           "apiName": "soapNotes",
           "cardinality": "MANY",
           "displayName": "soapNotes",
-          "linkTypeRid": "ri.PatientRecord.has-soap-note.SoapNote",
+          "linkTypeRid": "ri.PatientRecord.patient-has-soap-notes.SoapNote",
           "objectTypeApiName": "SoapNote",
           "status": "ACTIVE"
         },
         {
-          "apiName": "vitalSignRecords",
+          "apiName": "billingClaims",
           "cardinality": "MANY",
-          "displayName": "vitalSignRecords",
-          "linkTypeRid": "ri.PatientRecord.has-vital-sign-record.VitalSignRecord",
-          "objectTypeApiName": "VitalSignRecord",
+          "displayName": "billingClaims",
+          "linkTypeRid": "ri.PatientRecord.patient-has-billing-claims.BillingClaim",
+          "objectTypeApiName": "BillingClaim",
           "status": "ACTIVE"
         },
         {
-          "apiName": "prescriptionOrders",
-          "cardinality": "MANY",
-          "displayName": "prescriptionOrders",
-          "linkTypeRid": "ri.PatientRecord.has-prescription-order.PrescriptionOrder",
-          "objectTypeApiName": "PrescriptionOrder",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.karute-iryo-clinical-to-repository-anchor.PatientRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.karute-iryo-clinical-to-canonical-parent.PatientRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1405,8 +1613,8 @@
         "aliases": [],
         "apiName": "PatientRecord",
         "datasources": [],
-        "description": "A patient entity within the clinical-practice bot profile, representing the individual whose medical data is managed across SOAP notes, prescriptions, and vitals.",
-        "displayName": "患者記録",
+        "description": "A patient's longitudinal clinical identity and demographic profile used across電子カルテ andレセプト workflows.",
+        "displayName": "Patient Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1415,6 +1623,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PatientRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1523,24 +1743,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "phiGuardEnabled": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "PhiGuardEnabled",
-            "rid": "ri.PatientRecord.phiGuardEnabled",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PatientRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sex": {
+          "phiGuardActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "PhiGuardActive",
+            "rid": "ri.PatientRecord.phiGuardActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Sex",
-            "rid": "ri.PatientRecord.sex",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PatientRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sexAtBirth": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SexAtBirth",
+            "rid": "ri.PatientRecord.sexAtBirth",
             "status": {
               "type": "active"
             },
@@ -1581,7 +1825,7 @@
     "PrescriptionOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1590,20 +1834,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "patientRecord",
+          "apiName": "soapNote",
           "cardinality": "ONE",
-          "displayName": "patientRecord",
+          "displayName": "soapNote",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PatientRecord.has-prescription-order.PrescriptionOrder",
-          "objectTypeApiName": "PatientRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "billingClaims",
-          "cardinality": "MANY",
-          "displayName": "billingClaims",
-          "linkTypeRid": "ri.PrescriptionOrder.generates-billing-claim.BillingClaim",
-          "objectTypeApiName": "BillingClaim",
+          "linkTypeRid": "ri.SoapNote.soap-note-prescribes.PrescriptionOrder",
+          "objectTypeApiName": "SoapNote",
           "status": "ACTIVE"
         }
       ],
@@ -1611,8 +1847,8 @@
         "aliases": [],
         "apiName": "PrescriptionOrder",
         "datasources": [],
-        "description": "A prescription order composed via the RxComposer, representing medication or device instructions issued to a patient.",
-        "displayName": "処方指示",
+        "description": "A prescription (rezept) issued by the clinical-practice bot, containing drug items, dosage, and dispensing instructions.",
+        "displayName": "Prescription Order",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1621,6 +1857,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PrescriptionOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1633,12 +1881,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dosageForm": {
+          "dailyDose": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DailyDose",
+            "rid": "ri.PrescriptionOrder.dailyDose",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dispensingInstructions": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DosageForm",
-            "rid": "ri.PrescriptionOrder.dosageForm",
+            "displayName": "DispensingInstructions",
+            "rid": "ri.PrescriptionOrder.dispensingInstructions",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dosageQuantity": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DosageQuantity",
+            "rid": "ri.PrescriptionOrder.dosageQuantity",
             "status": {
               "type": "active"
             },
@@ -1663,6 +1935,18 @@
             },
             "displayName": "DrugName",
             "rid": "ri.PrescriptionOrder.drugName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "durationDays": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DurationDays",
+            "rid": "ri.PrescriptionOrder.durationDays",
             "status": {
               "type": "active"
             },
@@ -1705,18 +1989,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "frequencyPerDay": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FrequencyPerDay",
-            "rid": "ri.PrescriptionOrder.frequencyPerDay",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1729,24 +2001,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "quantity": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "Quantity",
-            "rid": "ri.PrescriptionOrder.quantity",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PrescriptionOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.PrescriptionOrder.status",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PrescriptionOrder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1787,7 +2059,7 @@
     "SoapNote": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1800,15 +2072,32 @@
           "cardinality": "ONE",
           "displayName": "patientRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PatientRecord.has-soap-note.SoapNote",
+          "linkTypeRid": "ri.PatientRecord.patient-has-soap-notes.SoapNote",
           "objectTypeApiName": "PatientRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "botProfiles",
+          "apiName": "prescriptionOrders",
           "cardinality": "MANY",
-          "displayName": "botProfiles",
-          "linkTypeRid": "ri.SoapNote.routes-to-bot-profile.BotProfile",
+          "displayName": "prescriptionOrders",
+          "linkTypeRid": "ri.SoapNote.soap-note-prescribes.PrescriptionOrder",
+          "objectTypeApiName": "PrescriptionOrder",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "vitalSignRecords",
+          "cardinality": "MANY",
+          "displayName": "vitalSignRecords",
+          "linkTypeRid": "ri.SoapNote.soap-note-has-vital-signs.VitalSignRecord",
+          "objectTypeApiName": "VitalSignRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "botProfile",
+          "cardinality": "ONE",
+          "displayName": "botProfile",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BotProfile.bot-profile-governs-soap-notes.SoapNote",
           "objectTypeApiName": "BotProfile",
           "status": "ACTIVE"
         }
@@ -1817,8 +2106,8 @@
         "aliases": [],
         "apiName": "SoapNote",
         "datasources": [],
-        "description": "A Subjective-Objective-Assessment-Plan clinical note authored or validated by the clinical-practice bot (cloud-itonami-isic-8620).",
-        "displayName": "SOAP記録",
+        "description": "A structured SOAP-format clinical note (主訴, 現病歴, 既往歴, 生活歴, 家族歴, 身体所見, 検査所見, 診断, 処置計画) authored or validated by the clinical-practice bot.",
+        "displayName": "SOAP Note",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1827,12 +2116,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assessmentSection": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssessmentSection",
-            "rid": "ri.SoapNote.assessmentSection",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SoapNote.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chiefComplaint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChiefComplaint",
+            "rid": "ri.SoapNote.chiefComplaint",
             "status": {
               "type": "active"
             },
@@ -1887,6 +2188,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "familyHistory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FamilyHistory",
+            "rid": "ri.SoapNote.familyHistory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1899,60 +2212,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.SoapNote.lastModifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "objectiveSection": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObjectiveSection",
-            "rid": "ri.SoapNote.objectiveSection",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SoapNote.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "planSection": {
+          "pastHistory": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlanSection",
-            "rid": "ri.SoapNote.planSection",
+            "displayName": "PastHistory",
+            "rid": "ri.SoapNote.pastHistory",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "structureValid": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "StructureValid",
-            "rid": "ri.SoapNote.structureValid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "subjectiveSection": {
+          "physicalExamFindings": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SubjectiveSection",
-            "rid": "ri.SoapNote.subjectiveSection",
+            "displayName": "PhysicalExamFindings",
+            "rid": "ri.SoapNote.physicalExamFindings",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "presentIllnessHistory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PresentIllnessHistory",
+            "rid": "ri.SoapNote.presentIllnessHistory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SoapNote.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "socialHistory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SocialHistory",
+            "rid": "ri.SoapNote.socialHistory",
             "status": {
               "type": "active"
             },
@@ -1993,7 +2318,7 @@
     "VitalSignRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2002,12 +2327,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "patientRecord",
+          "apiName": "soapNote",
           "cardinality": "ONE",
-          "displayName": "patientRecord",
+          "displayName": "soapNote",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PatientRecord.has-vital-sign-record.VitalSignRecord",
-          "objectTypeApiName": "PatientRecord",
+          "linkTypeRid": "ri.SoapNote.soap-note-has-vital-signs.VitalSignRecord",
+          "objectTypeApiName": "SoapNote",
           "status": "ACTIVE"
         }
       ],
@@ -2015,8 +2340,8 @@
         "aliases": [],
         "apiName": "VitalSignRecord",
         "datasources": [],
-        "description": "A set of vital signs measured and recorded for a patient, validated by the clinical-practice bot for structural correctness.",
-        "displayName": "バイタル記録",
+        "description": "A set of vital signs (体温, 脈拍, 血圧, 呼吸数, 体重) recorded during a clinical encounter.",
+        "displayName": "Vital Sign Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -2025,24 +2350,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bloodGlucose": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "BloodGlucose",
-            "rid": "ri.VitalSignRecord.bloodGlucose",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "bodyTemperature": {
             "dataType": {
               "type": "double"
             },
             "displayName": "BodyTemperature",
             "rid": "ri.VitalSignRecord.bodyTemperature",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "bodyWeight": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BodyWeight",
+            "rid": "ri.VitalSignRecord.bodyWeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VitalSignRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2061,12 +2398,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "diastolicBp": {
+          "diastolicBloodPressure": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DiastolicBp",
-            "rid": "ri.VitalSignRecord.diastolicBp",
+            "displayName": "DiastolicBloodPressure",
+            "rid": "ri.VitalSignRecord.diastolicBloodPressure",
             "status": {
               "type": "active"
             },
@@ -2121,36 +2458,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "heartRate": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "HeartRate",
-            "rid": "ri.VitalSignRecord.heartRate",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VitalSignRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "spo2": {
+          "pulseRate": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "Spo2",
-            "rid": "ri.VitalSignRecord.spo2",
+            "displayName": "PulseRate",
+            "rid": "ri.VitalSignRecord.pulseRate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "systolicBp": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VitalSignRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "respiratoryRate": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SystolicBp",
-            "rid": "ri.VitalSignRecord.systolicBp",
+            "displayName": "RespiratoryRate",
+            "rid": "ri.VitalSignRecord.respiratoryRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "systolicBloodPressure": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SystolicBloodPressure",
+            "rid": "ri.VitalSignRecord.systolicBloodPressure",
             "status": {
               "type": "active"
             },
@@ -2187,54 +2548,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "karuteIryoClinicalGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "karuteIryoClinicalGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.karute-iryo-clinical-to-repository-anchor.PatientRecord",
+          "objectTypeApiName": "PatientRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "karuteIryoClinicalDomainItems",
+          "cardinality": "MANY",
+          "displayName": "karuteIryoClinicalDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.karute-iryo-clinical-to-canonical-parent.PatientRecord",
+          "objectTypeApiName": "PatientRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKarute",
-    "description": "Ontology for the Karute medical-family app covering patient records, SOAP notes, prescriptions, vitals, and billing claims across the Itonami clinical-practice and rezept bot profiles.",
-    "displayName": "Karute Clinical Practice Ontology",
+    "description": "Domain ontology for the Karute medical-family business bots covering patient records, SOAP notes, prescriptions, billing claims, and vital signs within the Itonami clinical-practice andレセプト pipelines.",
+    "displayName": "Karute Clinical Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-karute-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

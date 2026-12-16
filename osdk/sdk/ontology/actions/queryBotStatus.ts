@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace queryBotStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    approvalRequired: {
-      displayName: 'ApprovalRequired';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    botId: {
-      displayName: 'BotId';
+    botName: {
+      displayName: 'BotName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -28,12 +28,6 @@ export namespace queryBotStatus {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displayName: {
-      displayName: 'DisplayName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +47,23 @@ export namespace queryBotStatus {
       nullable: false;
       type: 'string';
     };
+    governanceRole: {
+      displayName: 'GovernanceRole';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    lastStatusCheck: {
+      displayName: 'LastStatusCheck';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     missionStatement: {
       displayName: 'MissionStatement';
@@ -65,8 +71,20 @@ export namespace queryBotStatus {
       nullable: false;
       type: 'string';
     };
-    statusEndpoint: {
-      displayName: 'StatusEndpoint';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,16 +104,14 @@ export namespace queryBotStatus {
   };
 
   /**
-   * Queries the public status of a business bot profile once per approval cycle.
+   * Queries the public operational status of a registered bot profile once per approval cycle, updating lastStatusCheck.
    */
   export interface Params {
-    readonly approvalRequired?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly botName: ActionParam.PrimitiveType<'string'>;
 
-    readonly botId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +119,19 @@ export namespace queryBotStatus {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly governanceRole: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly lastStatusCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly missionStatement: ActionParam.PrimitiveType<'string'>;
 
-    readonly statusEndpoint?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace queryBotStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Queries the public status of a business bot profile once per approval cycle.
+     * Queries the public operational status of a registered bot profile once per approval cycle, updating lastStatusCheck.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: queryBotStatus.Params,
@@ -132,30 +156,33 @@ export namespace queryBotStatus {
 }
 
 /**
- * Queries the public status of a business bot profile once per approval cycle.
+ * Queries the public operational status of a registered bot profile once per approval cycle, updating lastStatusCheck.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [approvalRequired]
- * @param {ActionParam.PrimitiveType<"string">} botId
+ * @param {ActionParam.PrimitiveType<"string">} botName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceRole
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastStatusCheck]
  * @param {ActionParam.PrimitiveType<"string">} missionStatement
- * @param {ActionParam.PrimitiveType<"string">} [statusEndpoint]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface queryBotStatus extends ActionDefinition<queryBotStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'queryBotStatus';
-    description: 'Queries the public status of a business bot profile once per approval cycle.';
-    displayName: 'ボット状態照会';
+    description: 'Queries the public operational status of a registered bot profile once per approval cycle, updating lastStatusCheck.';
+    displayName: 'Query Bot Status';
     modifiedEntities: {
       BotProfile: {
         created: true;

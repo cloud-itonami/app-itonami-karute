@@ -13,6 +13,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BillingClaim,
   BotProfile,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PatientRecord,
   PrescriptionOrder,
   SoapNote,
