@@ -7,7 +7,7 @@
 - **Canonical Interface**: `gov.DomainGovernedArtifact` (zero local interface duplication)
 - **Canonical Parent Target**: `oac.SekaiShushuDomain`
 - **Cross-Ontology Links (2)**: `karuteIryoClinicalToRepositoryAnchor` -> `gov.RepositoryAnchor`, `karuteIryoClinicalToCanonicalParent` -> `oac.SekaiShushuDomain`
-- **Indexed Markdown Artifacts**: 6 (`osdk/docs-manifest.oac.kotoba`)
+- **Indexed Markdown Artifacts**: 5 (`osdk/docs-manifest.oac.kotoba`)
 
 ## Local ObjectTypes (6)
 - `PatientRecord` (PK: `entityId`) — A patient's longitudinal clinical identity and demographic profile used across電子カルテ andレセプト workflows.

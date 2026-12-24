@@ -3,6 +3,19 @@
   "image": "awai-ci-node24:20261216",
   "jobs": [
     {
+      "id": "app",
+      "install": [
+        "npm ci --no-audit --no-fund"
+      ],
+      "steps": [
+        {
+          "id": "app-tests",
+          "run": "npm test",
+          "timeoutSec": 600
+        }
+      ]
+    },
+    {
       "id": "osdk",
       "workdir": "osdk",
       "install": [

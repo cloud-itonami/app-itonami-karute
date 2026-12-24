@@ -6,40 +6,34 @@
   (:schema-version "kotoba/oac/v1")
   (:authority "cloud-itonami/app-itonami-karute")
   (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
-  (:md-count 6)
+  (:md-count 5)
   (:full-text-held false)
 
   (instance :gov/DocumentationArtifact :md/doc-1
     (:md/path "AGENTS.md")
     (:md/role :doc)
-    (:md/bytes 3651)
-    (:md/sha256 "925d10253333f8c97c4a8b7c360e5fd349d3e650f3bdac0c400b6b487d910102"))
+    (:md/bytes 2628)
+    (:md/sha256 "6d2b613c11124032edfec54dbb68506978393bcf255f5f3f90584ad02d1d4196"))
 
   (instance :gov/DocumentationArtifact :md/doc-2
     (:md/path "README.md")
     (:md/role :readme)
-    (:md/bytes 15921)
-    (:md/sha256 "8a48e68f4ef136b2b3e8ce86070e36548a159aa8b03c3e4ac7764dc2c442f09c"))
+    (:md/bytes 10985)
+    (:md/sha256 "85db412dcc1e16291b8350f066707aaf0232a35eb60eb31fc9d0485a0e6a495e"))
 
   (instance :gov/DocumentationArtifact :md/doc-3
-    (:md/path "docs/operator-quickstart.md")
-    (:md/role :doc)
-    (:md/bytes 6680)
-    (:md/sha256 "60e93db852ee0f28c3133992e09e521a4a63c15887e845ff5052003bf246db36"))
-
-  (instance :gov/DocumentationArtifact :md/doc-4
     (:md/path "docs/verification.md")
     (:md/role :doc)
     (:md/bytes 12815)
     (:md/sha256 "c5b83b25ebad726369e1fa9b310088f9a7983104aa5c18dbd18cf82faff9bc05"))
 
-  (instance :gov/DocumentationArtifact :md/doc-5
+  (instance :gov/DocumentationArtifact :md/doc-4
     (:md/path "packages/itonami-bot-status/README.md")
     (:md/role :readme)
     (:md/bytes 976)
     (:md/sha256 "5b89e32d6a29021a8518458dd926d596a4727e4a766b19a43ae6382ab3f755eb"))
 
-  (instance :gov/DocumentationArtifact :md/doc-6
+  (instance :gov/DocumentationArtifact :md/doc-5
     (:md/path "test/fixtures/apk-probe/README.md")
     (:md/role :readme)
     (:md/bytes 960)
